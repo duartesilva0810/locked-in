@@ -1,0 +1,14 @@
+# Credenciais (Wi-Fi e ThingSpeak) - nunca enviar para o GitHub
+firmware/locked_in/config.h
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editores / build
+.vscode/
+.idea/
+build/
+*.bin
+.DS_Store
