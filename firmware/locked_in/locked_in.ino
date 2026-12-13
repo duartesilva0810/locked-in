@@ -3,30 +3,27 @@
    Locked In - Assistente Fisico de Foco e Estudo
   =============================================================
    Autores : Duarte Lopes da Silva, Tomas Domingues Fernandes
-   Versao  : 1.1.0
+   Versao  : 1.2.0
    Placa   : ESP32-C6-DevKitM-1 (Arduino core para ESP32, versao 3.x)
              No Arduino IDE: "ESP32C6 Dev Module"
 
    O que faz:
    - Mede a presenca do utilizador na secretaria (HC-SR04).
    - Mede a luminosidade da secretaria (LDR).
-   - Conta o tempo de foco e mostra-o num display OLED, com avisos
-     ("Volta a sentar-te!", "Luz insuficiente").
+   - Conta o tempo de foco e mostra-o num LCD 16x2, com avisos
+     ("Volta a sentar!", "Luz insuficiente").
    - Apita (buzzer) quando o utilizador sai antes do fim da sessao.
    - Envia os dados por Wi-Fi para o ThingSpeak, onde sao vistos
      em graficos no computador.
 
    Bibliotecas (Gestor de Bibliotecas do Arduino IDE):
-   - Adafruit SSD1306
-   - Adafruit GFX Library
+   - LiquidCrystal (by Arduino, Adafruit)
   =============================================================
 */
 
 #include <WiFi.h>
 #include <HTTPClient.h>
-#include <Wire.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
+#include <LiquidCrystal.h>
 
 #include "parametros.h"
 #include "config.h"   // copia config.example.h para config.h e preenche
@@ -45,8 +42,7 @@ enum class Estado : uint8_t {
 // -------------------------------------------------------------
 //  Variaveis globais
 // -------------------------------------------------------------
-Adafruit_SSD1306 display(OLED_LARGURA, OLED_ALTURA, &Wire, -1);
-bool displayOk = false;
+LiquidCrystal lcd(LCD_RS, LCD_E, LCD_D4, LCD_D5, LCD_D6, LCD_D7);
 
 Estado estado = Estado::PARADO;
 
@@ -283,60 +279,57 @@ void atualizarTemporizador() {
 }
 
 // =============================================================
-//  Display
+//  Display (LCD 16x2)
 // =============================================================
-const char *mensagemEstado() {
+// Linha 1: tempo restante + estado + Wi-Fi  ->  "24:59 FOCO     *"
+// Linha 2: aviso ou leituras                ->  "D:48cm  Luz:62%"
+const char *estadoCurto() {
   switch (estado) {
-    case Estado::PARADO:    return "Carrega em INICIAR";
-    case Estado::AUSENTE:   return "Volta a sentar-te!";
-    case Estado::PAUSA:     return "Em pausa";
-    case Estado::CONCLUIDO: return "Sessao concluida!";
-    case Estado::FOCO:
-    default:
-      return luzInsuficiente ? "Luz insuficiente!" : "Foco total";
+    case Estado::PARADO:    return "PRONTO";
+    case Estado::FOCO:      return "FOCO";
+    case Estado::AUSENTE:   return "AUSENTE";
+    case Estado::PAUSA:     return "PAUSA";
+    case Estado::CONCLUIDO: return "FIM";
   }
+  return "";
+}
+
+void escreverLinha(uint8_t linha, const char *texto) {
+  char buf[LCD_COLUNAS + 1];
+  snprintf(buf, sizeof(buf), "%-16s", texto);   // completa com espacos: nao e preciso limpar o ecra
+  lcd.setCursor(0, linha);
+  lcd.print(buf);
 }
 
 void desenharDisplay() {
-  if (!displayOk) return;
-
   uint32_t restanteMs = duracaoSessaoMs - estudadoSessaoMs;
   uint32_t restanteS = (restanteMs + 999) / 1000;
-  char tempo[8];
-  snprintf(tempo, sizeof(tempo), "%02lu:%02lu",
-           (unsigned long)(restanteS / 60), (unsigned long)(restanteS % 60));
 
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
+  char l1[LCD_COLUNAS + 1];
+  snprintf(l1, sizeof(l1), "%02lu:%02lu %-9s%c",
+           (unsigned long)(restanteS / 60), (unsigned long)(restanteS % 60),
+           estadoCurto(), WiFi.status() == WL_CONNECTED ? '*' : ' ');
 
-  // Cabecalho
-  display.setTextSize(1);
-  display.setCursor(0, 0);
-  display.print(F("LOCKED IN"));
-  display.setCursor(98, 0);
-  display.print(WiFi.status() == WL_CONNECTED ? F("WiFi") : F("----"));
-  display.drawFastHLine(0, 10, OLED_LARGURA, SSD1306_WHITE);
+  char l2[LCD_COLUNAS + 1];
+  switch (estado) {
+    case Estado::PARADO:    snprintf(l2, sizeof(l2), "Carrega INICIAR"); break;
+    case Estado::AUSENTE:   snprintf(l2, sizeof(l2), "Volta a sentar!"); break;
+    case Estado::PAUSA:     snprintf(l2, sizeof(l2), "Em pausa"); break;
+    case Estado::CONCLUIDO: snprintf(l2, sizeof(l2), "Sessao concluida"); break;
+    case Estado::FOCO:
+    default:
+      if (luzInsuficiente) {
+        snprintf(l2, sizeof(l2), "Luz insuficiente");
+      } else if (distanciaCm >= 999.0f) {
+        snprintf(l2, sizeof(l2), "D:--  Luz:%u%%", luzPct);
+      } else {
+        snprintf(l2, sizeof(l2), "D:%dcm Luz:%u%%", (int)distanciaCm, luzPct);
+      }
+      break;
+  }
 
-  // Tempo restante
-  display.setTextSize(3);
-  display.setCursor(19, 15);
-  display.print(tempo);
-
-  // Mensagem / aviso
-  display.setTextSize(1);
-  display.setCursor(0, 41);
-  display.print(mensagemEstado());
-
-  // Rodape com os dois fenomenos medidos
-  display.setCursor(0, 54);
-  if (distanciaCm >= 999.0f) display.print(F("Dist: --  "));
-  else { display.print(F("Dist:")); display.print((int)distanciaCm); display.print(F("cm ")); }
-  display.setCursor(72, 54);
-  display.print(F("Luz:"));
-  display.print(luzPct);
-  display.print('%');
-
-  display.display();
+  escreverLinha(0, l1);
+  escreverLinha(1, l2);
 }
 
 // =============================================================
@@ -402,7 +395,7 @@ void enviarDados() {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println(F("\n=== Locked In v1.1.0 ==="));
+  Serial.println(F("\n=== Locked In v1.2.0 ==="));
 
   pinMode(PIN_TRIG, OUTPUT);
   pinMode(PIN_ECHO, INPUT);
@@ -412,18 +405,9 @@ void setup() {
   pinMode(PIN_BTN_INICIAR, INPUT_PULLUP);
   analogReadResolution(12);   // 0..4095 (atenuacao por defeito: gama completa 0-3,3 V)
 
-  Wire.begin(PIN_SDA, PIN_SCL);
-  displayOk = display.begin(SSD1306_SWITCHCAPVCC, OLED_ENDERECO);
-  if (!displayOk) {
-    Serial.println(F("[display] SSD1306 nao encontrado - verifica as ligacoes/endereco"));
-  } else {
-    display.clearDisplay();
-    display.setTextColor(SSD1306_WHITE);
-    display.setTextSize(2);
-    display.setCursor(10, 20);
-    display.print(F("LOCKED IN"));
-    display.display();
-  }
+  lcd.begin(LCD_COLUNAS, LCD_LINHAS);
+  escreverLinha(0, "   LOCKED IN");
+  escreverLinha(1, "  a iniciar...");
 
   ligarWifi();
   ultimoTick = millis();
@@ -447,7 +431,7 @@ void loop() {
   atualizarTemporizador();
   atualizarBuzzer();
 
-  if (agora - ultimoDesenho >= 200) {
+  if (agora - ultimoDesenho >= LCD_ATUALIZAR_MS) {
     ultimoDesenho = agora;
     desenharDisplay();
   }
