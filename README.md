@@ -1,12 +1,12 @@
 # Locked In – Assistente Físico de Foco e Estudo
 
 **Autores:** Duarte Lopes da Silva (2025250849) · Tomás Domingues Fernandes (2025224624) – Turma PL2
-**Versão:** 1.0.0 (dezembro de 2026)
+**Versão:** 1.1.0 (dezembro de 2026) – adaptada à ESP32-C6-DevKitM-1
 **Unidade curricular:** Projeto I (2026/2027)
 
 ## Descrição
 
-O **Locked In** é um assistente de secretária baseado num **ESP32** que ajuda a manter o foco durante o estudo:
+O **Locked In** é um assistente de secretária baseado numa **ESP32-C6-DevKitM-1** que ajuda a manter o foco durante o estudo:
 
 - **Presença (fenómeno 1):** um sensor ultrassónico **HC-SR04** mede a distância ao utilizador para saber se está sentado à secretária.
 - **Luminosidade (fenómeno 2):** um **LDR** mede a luz do ambiente para avisar quando há pouca luz para estudar.
@@ -39,14 +39,14 @@ locked-in/
 
 | Componente | Qtd. |
 |---|---|
-| ESP32 DevKit | 1 |
+| ESP32-C6-DevKitM-1 | 1 |
 | Sensor ultrassónico HC-SR04 | 1 |
 | LDR + resistência 10 kΩ | 1 |
 | Display OLED SSD1306 I2C 128x64 | 1 |
 | Buzzer ativo | 1 |
 | Botões de pressão | 2 |
 | Resistências 1 kΩ + 2 kΩ (divisor do ECHO) | 1+1 |
-| Breadboard, jumpers, cabo USB | – |
+| Breadboard, jumpers (vermelho, preto e amarelo), cabo USB-C de dados | – |
 
 As ligações estão em [`docs/ligacoes.md`](docs/ligacoes.md).
 
@@ -95,7 +95,7 @@ O `config.h` está no `.gitignore`, por isso as passwords não vão para o GitHu
 ### 4. Carregar o programa
 
 1. Abrir `firmware/locked_in/locked_in.ino` no Arduino IDE.
-2. Escolher a placa **ESP32 Dev Module** e a porta COM certa.
+2. Ligar o cabo à porta USB-C marcada **UART** e escolher a placa **ESP32C6 Dev Module** e a porta COM certa (é preciso o core esp32 versão 3.x). Se usarem a outra porta USB-C (USB nativo), ativar *Tools → USB CDC On Boot → Enabled* para ver o Serial Monitor.
 3. Clicar em **Upload**. No *Serial Monitor* (115200 baud) aparecem as leituras e os envios.
 
 ## Utilização no computador
