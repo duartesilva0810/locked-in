@@ -1,7 +1,7 @@
 # Locked In – Assistente Físico de Foco e Estudo
 
 **Autores:** Duarte Lopes da Silva (2025250849) · Tomás Domingues Fernandes (2025224624) – Turma PL2
-**Versão:** 1.1.0 (dezembro de 2026) – adaptada à ESP32-C6-DevKitM-1
+**Versão:** 1.2.0 (dezembro de 2026) – ESP32-C6-DevKitM-1 com LCD 16x2
 **Unidade curricular:** Projeto I (2026/2027)
 
 ## Descrição
@@ -10,7 +10,7 @@ O **Locked In** é um assistente de secretária baseado numa **ESP32-C6-DevKitM-
 
 - **Presença (fenómeno 1):** um sensor ultrassónico **HC-SR04** mede a distância ao utilizador para saber se está sentado à secretária.
 - **Luminosidade (fenómeno 2):** um **LDR** mede a luz do ambiente para avisar quando há pouca luz para estudar.
-- **Informação textual:** um display **OLED** mostra o tempo de foco restante e avisos como *"Volta a sentar-te!"* ou *"Luz insuficiente!"*.
+- **Informação textual:** um **LCD 16x2** mostra o tempo de foco restante e avisos como *"Volta a sentar!"* ou *"Luz insuficiente"*.
 - **Alerta sonoro:** um **buzzer** apita quando o utilizador sai antes do fim da sessão.
 - **Comunicação sem fios:** o ESP32 envia os dados por **Wi-Fi** para o **ThingSpeak**.
 - **Informação gráfica:** no computador, os dados aparecem em gráficos em tempo real (ThingSpeak) e num histórico por dia (`tools/historico.py`).
@@ -42,7 +42,7 @@ locked-in/
 | ESP32-C6-DevKitM-1 | 1 |
 | Sensor ultrassónico HC-SR04 | 1 |
 | LDR + resistência 10 kΩ | 1 |
-| Display OLED SSD1306 I2C 128x64 | 1 |
+| LCD 16x2 (HD44780) + potenciómetro 10 kΩ + resistência 220 Ω | 1 |
 | Buzzer ativo | 1 |
 | Botões de pressão | 2 |
 | Resistências 1 kΩ + 2 kΩ (divisor do ECHO) | 1+1 |
@@ -58,7 +58,7 @@ As ligações estão em [`docs/ligacoes.md`](docs/ligacoes.md).
 2. Em *File → Preferences → Additional boards manager URLs* adicionar:
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
 3. Em *Boards Manager* instalar **esp32 by Espressif Systems**.
-4. Em *Library Manager* instalar **Adafruit SSD1306** e **Adafruit GFX Library**.
+4. Em *Library Manager* instalar **LiquidCrystal** (by Arduino, Adafruit), se ainda não estiver instalada.
 
 ### 2. Credenciais
 
@@ -132,7 +132,8 @@ Todos em `firmware/locked_in/parametros.h`:
 
 | Problema | Causa provável |
 |---|---|
-| Display preto | Endereço errado (experimentar `0x3D`) ou SDA/SCL trocados |
+| LCD aceso mas sem letras | Ajustar o contraste (potenciómetro no V0), ou ligar o V0 ao GND |
+| LCD com quadrados ou letras estranhas | Confirmar RS, E e D4–D7; o RW tem de estar no GND |
 | Distância sempre `--` | ECHO/TRIG trocados ou sensor sem 5 V |
 | Luz sempre 0 % ou 100 % | Falta a resistência de 10 kΩ ou LDR invertido |
 | "----" no canto do display | Wi-Fi errado no `config.h` ou rede eduroam |
