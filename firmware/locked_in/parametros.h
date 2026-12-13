@@ -12,13 +12,18 @@
 #define PIN_BUZZER        19   // Buzzer ativo
 #define PIN_BTN_TEMPO     18   // Botao "+ TEMPO"  (para o GND, usa pull-up interno)
 #define PIN_BTN_INICIAR   14   // Botao "INICIAR / PAUSA" (para o GND, usa pull-up interno)
-#define PIN_SDA           23   // Display OLED - SDA
-#define PIN_SCL           22   // Display OLED - SCL
+// LCD 16x2 (modo 4 bits). RW do LCD liga ao GND.
+#define LCD_RS            23
+#define LCD_E             22
+#define LCD_D4            3
+#define LCD_D5            0
+#define LCD_D6            1
+#define LCD_D7            6
 
 // ---------- Display ----------
-#define OLED_LARGURA      128
-#define OLED_ALTURA       64
-#define OLED_ENDERECO     0x3C  // alguns modulos usam 0x3D
+#define LCD_COLUNAS       16
+#define LCD_LINHAS        2
+#define LCD_ATUALIZAR_MS  250   // de quanto em quanto tempo o LCD e redesenhado
 
 // ---------- Presenca (sensor ultrassonico) ----------
 #define PRESENCA_MAX_CM          70     // ate esta distancia o utilizador esta "presente"
