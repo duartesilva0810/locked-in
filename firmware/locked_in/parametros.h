@@ -4,14 +4,16 @@
 // =============================================================
 #pragma once
 
-// ---------- Pinos (ESP32 DevKit) ----------
-#define PIN_TRIG          5    // HC-SR04 TRIG
-#define PIN_ECHO          18   // HC-SR04 ECHO (usar divisor de tensao 5V -> 3,3V!)
-#define PIN_LDR           34   // LDR (pino ADC1, funciona com o Wi-Fi ligado)
-#define PIN_BUZZER        25   // Buzzer ativo
-#define PIN_BTN_TEMPO     32   // Botao "+ TEMPO"  (para o GND, usa pull-up interno)
-#define PIN_BTN_INICIAR   33   // Botao "INICIAR / PAUSA" (para o GND, usa pull-up interno)
-// Display OLED SSD1306 I2C: SDA = GPIO21, SCL = GPIO22 (pinos I2C por defeito)
+// ---------- Pinos (ESP32-C6-DevKitM-1) ----------
+// Evitar: GPIO 4, 5, 8, 9, 15 (arranque / LED RGB), 12 e 13 (USB), 16 e 17 (porta serie)
+#define PIN_TRIG          21   // HC-SR04 TRIG
+#define PIN_ECHO          20   // HC-SR04 ECHO (usar divisor de tensao 5V -> 3,3V!)
+#define PIN_LDR           2    // LDR (entrada analogica ADC1)
+#define PIN_BUZZER        19   // Buzzer ativo
+#define PIN_BTN_TEMPO     18   // Botao "+ TEMPO"  (para o GND, usa pull-up interno)
+#define PIN_BTN_INICIAR   14   // Botao "INICIAR / PAUSA" (para o GND, usa pull-up interno)
+#define PIN_SDA           23   // Display OLED - SDA
+#define PIN_SCL           22   // Display OLED - SCL
 
 // ---------- Display ----------
 #define OLED_LARGURA      128
