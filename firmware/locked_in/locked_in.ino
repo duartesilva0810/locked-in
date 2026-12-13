@@ -3,8 +3,9 @@
    Locked In - Assistente Fisico de Foco e Estudo
   =============================================================
    Autores : Duarte Lopes da Silva, Tomas Domingues Fernandes
-   Versao  : 1.0.0
-   Placa   : ESP32 DevKit (Arduino core para ESP32)
+   Versao  : 1.1.0
+   Placa   : ESP32-C6-DevKitM-1 (Arduino core para ESP32, versao 3.x)
+             No Arduino IDE: "ESP32C6 Dev Module"
 
    O que faz:
    - Mede a presenca do utilizador na secretaria (HC-SR04).
@@ -401,7 +402,7 @@ void enviarDados() {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println(F("\n=== Locked In v1.0.0 ==="));
+  Serial.println(F("\n=== Locked In v1.1.0 ==="));
 
   pinMode(PIN_TRIG, OUTPUT);
   pinMode(PIN_ECHO, INPUT);
@@ -409,10 +410,9 @@ void setup() {
   digitalWrite(PIN_BUZZER, LOW);
   pinMode(PIN_BTN_TEMPO, INPUT_PULLUP);
   pinMode(PIN_BTN_INICIAR, INPUT_PULLUP);
-  analogReadResolution(12);
-  analogSetPinAttenuation(PIN_LDR, ADC_11db);   // gama completa 0-3,3 V
+  analogReadResolution(12);   // 0..4095 (atenuacao por defeito: gama completa 0-3,3 V)
 
-  Wire.begin();   // SDA 21, SCL 22
+  Wire.begin(PIN_SDA, PIN_SCL);
   displayOk = display.begin(SSD1306_SWITCHCAPVCC, OLED_ENDERECO);
   if (!displayOk) {
     Serial.println(F("[display] SSD1306 nao encontrado - verifica as ligacoes/endereco"));
